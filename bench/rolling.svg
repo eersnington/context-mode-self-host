@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="870" height="168" viewBox="0 0 870 168" font-family="system-ui, sans-serif" role="img" aria-label="Rolling restart under load. OpenOrange 1.0.8: 14.3% of requests failed, 40,494 of 283,726. OpenOrange 1.0.9-rc.2: 3 of 231,655 failed, 0.0013%, in the worse of 2 runs.">
+<rect width="870" height="168" fill="#ffffff"/>
+<text x="20" y="32" font-size="17" font-weight="600" fill="rgb(27, 25, 22)">Rolling restart under load</text>
+<text x="20" y="54" font-size="13" fill="rgb(86, 82, 74)">10 clients, 50/50 read and write; restart node 1, wait for ready, then node 2 · lower is better</text>
+<rect x="20" y="66" width="12" height="12" rx="2" fill="rgb(196, 191, 181)"/>
+<text x="38" y="76" font-size="12" fill="rgb(86, 82, 74)">OpenOrange 1.0.8, Engine 3.1.2 (the post)</text>
+<rect x="330" y="66" width="12" height="12" rx="2" fill="rgb(232, 89, 12)"/>
+<text x="348" y="76" font-size="12" fill="rgb(86, 82, 74)">OpenOrange 1.0.9-rc.2, Engine 3.1.3-rc.1</text>
+<text x="20" y="119.0" font-size="14" font-weight="600" fill="rgb(27, 25, 22)">Failed requests</text>
+<rect x="210" y="92" width="230.0" height="20" rx="3" fill="rgb(196, 191, 181)"/>
+<text x="448.0" y="107" font-size="13" font-family="ui-monospace, monospace" fill="rgb(27, 25, 22)">14.3% · 40,494 of 283,726</text>
+<rect x="210" y="116" width="2.0" height="20" rx="3" fill="rgb(232, 89, 12)"/>
+<text x="220.0" y="131" font-size="13" font-family="ui-monospace, monospace" fill="rgb(27, 25, 22)">0.0013% · 3 of 231,655</text>
+<text x="850" y="120.0" font-size="16" font-weight="700" fill="rgb(232, 89, 12)" text-anchor="end">3 vs 40,494 failed</text>
+</svg>
