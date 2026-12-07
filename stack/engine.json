@@ -1,0 +1,12 @@
+{
+  "guard": { "port": 6500 },
+  "api_peer": { "host": "0.0.0.0", "port": 6501 },
+  "metrics": { "port": 6510 },
+  "storage": { "log_directory": "/data/log" },
+  "object_storage": {
+    "primary": {
+      "s3": { "bucket": "rivet", "region": "us-east-1", "endpoint": "http://rustfs:9000" }
+    }
+  },
+  "telemetry": { "enabled": false }
+}

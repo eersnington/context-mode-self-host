@@ -1,0 +1,19 @@
+{
+	"name": "context-mode-self-host-example",
+	"main": "src/index.js",
+	"compatibility_date": "2025-09-02",
+	"compatibility_flags": ["nodejs_compat", "enable_request_signal", "enable_ctx_exports"],
+	"durable_objects": {
+		"bindings": [
+			{ "name": "SETTINGS", "class_name": "TenantSettings" },
+			{ "name": "USAGE", "class_name": "UsageLedger" },
+			{ "name": "SEARCH", "class_name": "SearchIndex" }
+		]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["TenantSettings", "UsageLedger", "SearchIndex"] }],
+	"kv_namespaces": [{ "binding": "KV", "id": "gateway-kv" }],
+	"r2_buckets": [{ "binding": "FILES", "bucket_name": "files" }],
+	"worker_loaders": [{ "binding": "LOADER" }],
+	"triggers": { "crons": ["* * * * *"] },
+	"assets": { "directory": "./public", "run_worker_first": ["/api/*"] }
+}

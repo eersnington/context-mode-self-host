@@ -1,0 +1,120 @@
+name: context-mode-self-host
+
+x-s3-keys: &s3-keys
+  AWS_ACCESS_KEY_ID: rustfs
+  AWS_SECRET_ACCESS_KEY: rustfs-secret
+  AWS_REGION: us-east-1
+
+x-engine: &engine
+  image: rivetdev/engine:3.1.3-rc.1
+  restart: always
+  # An Engine drains storage on SIGTERM. Never run two Engines on one log dir.
+  stop_grace_period: 660s
+  command: ["--config", "/etc/rivet/engine.json"]
+  depends_on:
+    bucket-init: { condition: service_completed_successfully }
+
+x-engine-env: &engine-env
+  RIVET__AUTH__ADMIN_TOKEN: ${RIVET_ADMIN_TOKEN:?set RIVET_ADMIN_TOKEN in .env}
+  RIVET__OBJECT_STORAGE__PRIMARY__S3__ACCESS_KEY_ID: rustfs
+  RIVET__OBJECT_STORAGE__PRIMARY__S3__SECRET_ACCESS_KEY: rustfs-secret
+  AWS_ALLOW_HTTP: "true"
+
+x-node: &node
+  build:
+    context: ./stack
+    dockerfile: node.Dockerfile
+    args: { OPEN_ORANGE_VERSION: 1.0.9-rc.2, RIVETKIT_VERSION: 3.1.3-rc.1 }
+  image: context-mode-self-host-node:1.0.9-rc.2
+  restart: always
+  init: true
+  # orange serve exits within 55 s of SIGTERM.
+  stop_grace_period: 60s
+  depends_on:
+    pool-init: { condition: service_completed_successfully }
+  volumes: ["${APP_DIR:-./app}:/src:ro"]
+  environment:
+    <<: *s3-keys
+    RIVET_ENDPOINT: http://default:${RIVET_ADMIN_TOKEN}@lb:6420
+    RIVET_NODE_VERSION: "1"
+    PORT: "8080"
+    HTTPS_PROXY: ${HTTPS_PROXY:-}
+    NO_PROXY: lb,rustfs,localhost,127.0.0.1
+    # One line per R2 bucket_name in wrangler.json, uppercased.
+    ORANGE_R2_FILES_S3_ENDPOINT: http://rustfs:9000
+  # orange serve writes .open-orange/ next to its config, so run from a writable copy.
+  command:
+    - sh
+    - -ec
+    - rm -rf /app/* /app/.[!.]* && cp -a /src/. /app/ && exec orange serve -c /app/wrangler.json
+
+services:
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    restart: always
+    command: ["/data"]
+    environment: { RUSTFS_ACCESS_KEY: rustfs, RUSTFS_SECRET_KEY: rustfs-secret }
+    volumes: [rustfs-data:/data]
+
+  # Versioned bucket for the Engines, plus the Worker's R2 buckets.
+  bucket-init:
+    image: amazon/aws-cli:2.27.0
+    depends_on: [rustfs]
+    restart: on-failure
+    environment:
+      <<: *s3-keys
+      R2_BUCKETS: ${R2_BUCKETS:-files}
+    entrypoint: ["sh", "-ec"]
+    command:
+      - |
+        s3() { aws --endpoint-url http://rustfs:9000 s3api "$$@"; }
+        until s3 list-buckets >/dev/null 2>&1; do sleep 1; done
+        for b in rivet $$(echo "$$R2_BUCKETS" | tr ',' ' '); do
+          s3 head-bucket --bucket "$$b" 2>/dev/null || s3 create-bucket --bucket "$$b"
+        done
+        s3 put-bucket-versioning --bucket rivet --versioning-configuration Status=Enabled
+
+  engine-1:
+    <<: *engine
+    environment: { <<: *engine-env, RIVET__API_PEER__ADVERTISE_ADDRESS: "engine-1:6501" }
+    volumes: [./stack/engine.json:/etc/rivet/engine.json:ro, engine-1-log:/data/log]
+  engine-2:
+    <<: *engine
+    environment: { <<: *engine-env, RIVET__API_PEER__ADVERTISE_ADDRESS: "engine-2:6501" }
+    volumes: [./stack/engine.json:/etc/rivet/engine.json:ro, engine-2-log:/data/log]
+  engine-3:
+    <<: *engine
+    environment: { <<: *engine-env, RIVET__API_PEER__ADVERTISE_ADDRESS: "engine-3:6501" }
+    volumes: [./stack/engine.json:/etc/rivet/engine.json:ro, engine-3-log:/data/log]
+
+  # Engines refuse a node whose pool does not exist (pool.not_found). Placement can take
+  # about a minute after a cold start, so this retries for 5 minutes.
+  pool-init:
+    image: curlimages/curl:8.11.1
+    depends_on: [lb, engine-1, engine-2, engine-3]
+    restart: on-failure
+    environment: { TOKEN: "${RIVET_ADMIN_TOKEN}" }
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        for i in $$(seq 150); do
+          body=$$(curl -s -X PUT "http://lb:6420/pools/default?namespace=default" -H "Authorization: Bearer $$TOKEN" -H 'Content-Type: application/json' -d '{}')
+          case "$$body" in *'"pool"'*) echo "$$body"; exit 0 ;; esac
+          sleep 2
+        done
+        echo "$$body"; exit 1
+
+  node-1: *node
+  node-2: *node
+
+  lb:
+    image: haproxy:3.0
+    restart: always
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: [./stack/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro]
+
+volumes:
+  rustfs-data:
+  engine-1-log:
+  engine-2-log:
+  engine-3-log:

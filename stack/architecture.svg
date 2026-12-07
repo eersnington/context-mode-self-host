@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="540" viewBox="-20 -30 1140 540" font-family="system-ui, sans-serif" role="img" aria-label="Clients send requests to HAProxy on port 8080. HAProxy sends them to OpenOrange node 1 or node 2, and only to nodes whose /cdn-cgi/orange/ready check answers 200. Each node runs orange serve with the gateway and connects through HAProxy on port 6420 to three Rivet Engines. The Engines keep their data in a versioned bucket in RustFS. The Worker's R2 buckets are also in RustFS. Outbound fetch from a node can go through your own HTTPS proxy.">
+  <rect x="-20" y="-30" width="1140" height="540" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="rgb(27, 25, 22)"/>
+    </marker>
+  </defs>
+
+  <!-- The VM -->
+  <rect x="200" y="70" width="900" height="420" rx="10" fill="rgb(250, 248, 243)" stroke="rgb(46, 64, 52)" stroke-width="1.4" stroke-dasharray="7 6"/>
+  <text x="216" y="92" font-size="11" font-family="ui-monospace, monospace" font-weight="600" letter-spacing="0.14em" fill="rgb(46, 64, 52)">ONE LINUX VM · DOCKER COMPOSE</text>
+
+  <!-- Arrows -->
+  <path d="M160 275 L228 275" fill="none" stroke="rgb(27, 25, 22)" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M430 255 L460 255 L460 175 L488 175" fill="none" stroke="rgb(27, 25, 22)" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M430 295 L460 295 L460 375 L488 375" fill="none" stroke="rgb(27, 25, 22)" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M680 175 L710 175 L710 255 L738 255" fill="none" stroke="rgb(27, 25, 22)" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M680 375 L710 375 L710 295 L738 295" fill="none" stroke="rgb(27, 25, 22)" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M930 275 L963 275" fill="none" stroke="rgb(27, 25, 22)" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M585 410 L585 455 L1022 455 L1022 337" fill="none" stroke="rgb(27, 25, 22)" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <path d="M585 140 L585 42" fill="none" stroke="rgb(27, 25, 22)" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+
+  <!-- Arrow labels -->
+  <text x="835" y="190" font-size="12" fill="rgb(86, 82, 74)" text-anchor="middle">WebSockets through HAProxy <tspan font-family="ui-monospace, monospace">:6420</tspan></text>
+  <text x="800" y="447" font-size="12" fill="rgb(86, 82, 74)" text-anchor="middle">R2 bindings, S3 API</text>
+  <text x="595" y="100" font-size="12" fill="rgb(86, 82, 74)">Worker <tspan font-family="ui-monospace, monospace">fetch()</tspan></text>
+
+  <!-- Clients -->
+  <rect x="0" y="245" width="160" height="60" rx="7" fill="#ffffff" stroke="rgb(27, 25, 22)" stroke-width="1.4"/>
+  <text x="80" y="271" font-size="14" font-weight="600" fill="rgb(27, 25, 22)" text-anchor="middle">Clients</text>
+  <text x="80" y="290" font-size="12" fill="rgb(86, 82, 74)" text-anchor="middle">agents, load harness</text>
+
+  <!-- HAProxy -->
+  <rect x="230" y="215" width="200" height="120" rx="7" fill="#ffffff" stroke="rgb(27, 25, 22)" stroke-width="1.4"/>
+  <text x="330" y="250" font-size="14" font-weight="600" fill="rgb(27, 25, 22)" text-anchor="middle">Load balancer</text>
+  <text x="330" y="271" font-size="12" fill="rgb(86, 82, 74)" text-anchor="middle">HAProxy <tspan font-family="ui-monospace, monospace">:8080</tspan></text>
+  <text x="330" y="296" font-size="11" fill="rgb(86, 82, 74)" text-anchor="middle">sends only to ready nodes</text>
+  <text x="330" y="314" font-size="11" font-family="ui-monospace, monospace" fill="rgb(86, 82, 74)" text-anchor="middle">/cdn-cgi/orange/ready</text>
+
+  <!-- Nodes -->
+  <rect x="490" y="140" width="190" height="70" rx="7" fill="#ffffff" stroke="rgb(27, 25, 22)" stroke-width="1.4"/>
+  <text x="585" y="170" font-size="14" font-weight="600" fill="rgb(27, 25, 22)" text-anchor="middle">OpenOrange node 1</text>
+  <text x="585" y="190" font-size="12" fill="rgb(86, 82, 74)" text-anchor="middle"><tspan font-family="ui-monospace, monospace">orange serve</tspan> · the gateway</text>
+  <rect x="490" y="340" width="190" height="70" rx="7" fill="#ffffff" stroke="rgb(27, 25, 22)" stroke-width="1.4"/>
+  <text x="585" y="370" font-size="14" font-weight="600" fill="rgb(27, 25, 22)" text-anchor="middle">OpenOrange node 2</text>
+  <text x="585" y="390" font-size="12" fill="rgb(86, 82, 74)" text-anchor="middle"><tspan font-family="ui-monospace, monospace">orange serve</tspan> · the gateway</text>
+
+  <!-- Engines -->
+  <rect x="740" y="200" width="190" height="150" rx="7" fill="#ffffff" stroke="rgb(27, 25, 22)" stroke-width="1.4"/>
+  <text x="835" y="235" font-size="14" font-weight="600" fill="rgb(27, 25, 22)" text-anchor="middle">Rivet Engine × 3</text>
+  <text x="835" y="262" font-size="12" fill="rgb(86, 82, 74)" text-anchor="middle">places Durable Objects</text>
+  <text x="835" y="282" font-size="12" fill="rgb(86, 82, 74)" text-anchor="middle">own log volume each</text>
+  <text x="835" y="302" font-size="12" fill="rgb(86, 82, 74)" text-anchor="middle">telemetry off</text>
+  <text x="835" y="322" font-size="12" fill="rgb(86, 82, 74)" text-anchor="middle">pool <tspan font-family="ui-monospace, monospace">default</tspan></text>
+
+  <!-- RustFS -->
+  <rect x="965" y="215" width="115" height="120" rx="7" fill="#ffffff" stroke="rgb(27, 25, 22)" stroke-width="1.4"/>
+  <text x="1022" y="250" font-size="14" font-weight="600" fill="rgb(27, 25, 22)" text-anchor="middle">RustFS</text>
+  <text x="1022" y="274" font-size="12" fill="rgb(86, 82, 74)" text-anchor="middle">bucket <tspan font-family="ui-monospace, monospace">rivet</tspan></text>
+  <text x="1022" y="292" font-size="12" fill="rgb(86, 82, 74)" text-anchor="middle">versioned</text>
+  <text x="1022" y="314" font-size="12" fill="rgb(86, 82, 74)" text-anchor="middle">R2 buckets</text>
+
+  <!-- Proxy, outside the VM -->
+  <rect x="490" y="-10" width="190" height="50" rx="7" fill="#ffffff" stroke="rgb(27, 25, 22)" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <text x="585" y="12" font-size="14" font-weight="600" fill="rgb(27, 25, 22)" text-anchor="middle">Your HTTPS proxy</text>
+  <text x="585" y="30" font-size="12" fill="rgb(86, 82, 74)" text-anchor="middle">optional, <tspan font-family="ui-monospace, monospace">HTTPS_PROXY</tspan></text>
+</svg>
